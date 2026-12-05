@@ -4,6 +4,24 @@
 topluluktan fikir alabildiği sosyal oylama platformudur. Kısa bir anket
 oluşturun, seçenekleri paylaşın ve topluluğun tercihlerini görün.
 
+## İlham ve Katkılar
+
+Bu projenin temel iskeleti Atıl Samancıoğlu'nun Udemy'deki Django eğitiminden ilham alınarak oluşturulmuştur. Eğitimin ötesine geçilerek aşağıdaki özellikler tarafımdan eklenmiştir.
+
+## Benim Eklediklerim
+
+| Özellik | Ne işe yarar |
+|---|---|
+| Supabase PostgreSQL | Canlı, yönetilen veritabanı (yerelde SQLite) |
+| Vercel dağıtımı | Serverless canlı yayın, build sırasında otomatik migration |
+| Kullanıcı hesabı ve "Anketlerim" paneli | Kullanıcılar kendi anketlerini ve sonuçlarını takip eder |
+| Mükerrer oy koruması | Oturum, çerez ve kullanıcı hesabı kontrolü |
+| 🪙 Yazı-tura | Oylar eşit kalınca anket sahibi kararı şansa bırakabilir |
+| 🌙 Karanlık mod | Tema tercihi hatırlanır |
+| 🚦 Rate limiting | Oy, anket oluşturma, yazı-tura ve giriş için veritabanı tabanlı istek sınırı |
+| 🔐 Brute force koruması | Aynı kullanıcı adı ve IP'den art arda hatalı girişte geçici kilit |
+| Güvenli yapılandırma | `SECRET_KEY` ve `DATABASE_URL` sadece ortam değişkeninden okunur |
+
 ## Özellikler
 
 - Hesap oluşturmadan, anonim olarak oy kullanma
@@ -82,3 +100,7 @@ Vercel build'i önce veritabanına bağlanmadan statik dosyaları toplar, ardın
 `DATABASE_URL` tanımlıysa production veritabanı migrasyonlarını uygular. Build
 demo verisi eklemez. Ayrıntılar için
 [`docs/deployment.md`](docs/deployment.md) dosyasına bakın.
+
+## Lisans
+
+MIT Lisansı. Ayrıntılar için `LICENSE` dosyasına bakın.
