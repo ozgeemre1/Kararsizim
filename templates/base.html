@@ -1,0 +1,58 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Kararsızım{% endblock %}</title>
+    <script>
+        (() => {
+            let theme;
+            try {
+                theme = localStorage.getItem("kararsizim-theme");
+            } catch {
+                // Use the system preference when browser storage is unavailable.
+            }
+            if (theme !== "light" && theme !== "dark") {
+                theme = window.matchMedia("(prefers-color-scheme: dark)").matches
+                    ? "dark"
+                    : "light";
+            }
+            document.documentElement.dataset.theme = theme;
+        })();
+    </script>
+    <link rel="stylesheet" href="{% static 'polls/site.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <main class="{% block shell_class %}page-shell{% endblock %}">
+        <header class="site-header">
+            <a class="brand" href="{% url 'home' %}">kararsızım<span aria-hidden="true">.</span></a>
+            <nav class="site-nav" aria-label="Main navigation">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'account' %}">Hesabım</a>
+                    <a href="{% url 'my-polls' %}">Anketlerim</a>
+                    <a class="primary-link" href="{% url 'poll-create' %}">Anket oluştur</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Giriş yap</a>
+                    <a class="primary-link" href="{% url 'register' %}">Kayıt ol</a>
+                {% endif %}
+                <button type="button" class="theme-toggle" id="theme-toggle"
+                        aria-label="Koyu temayı aç" aria-pressed="false">
+                    <span id="theme-toggle-icon" aria-hidden="true">🌙</span>
+                </button>
+            </nav>
+        </header>
+        {% if messages %}
+            <ul class="messages" role="status" aria-live="polite">
+                {% for message in messages %}
+                    <li class="message message-{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <script src="{% static 'polls/theme.js' %}" defer></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

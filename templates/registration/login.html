@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Log in{% endblock %}
+{% block content %}
+        <p class="back-link"><a href="{% url 'home' %}">&larr; All polls</a></p>
+        <header class="page-heading">
+            <p class="eyebrow">Welcome back</p>
+            <h1>Log in</h1>
+        </header>
+        <form class="form-panel" method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {{ form.as_p }}
+            <input type="hidden" name="next" value="{{ next }}">
+            <button type="submit">Log in</button>
+        </form>
+        <p class="muted">New here? <a href="{% url 'register' %}">Create an account</a></p>
+{% endblock %}

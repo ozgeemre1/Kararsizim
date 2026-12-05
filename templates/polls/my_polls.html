@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Anketlerim | Kararsızım{% endblock %}
+{% block shell_class %}site-shell{% endblock %}
+{% block content %}
+        <section class="page-heading">
+            <p class="eyebrow">Kontrol paneliniz</p>
+            <h1>Anketlerim</h1>
+            <p>Anketlerinizin oy sonuçlarını görüntüleyin ve yönetin.</p>
+        </section>
+        {% if polls %}
+            <ul class="dashboard-polls">
+                {% for poll in polls %}
+                    <li class="dashboard-poll">
+                        <header class="dashboard-poll-heading">
+                            <div>
+                                <h2><a href="{% url 'poll-detail' poll.id %}">{{ poll.title }}</a></h2>
+                                <p class="poll-meta">{{ poll.total_votes }} toplam oy</p>
+                            </div>
+                            <form method="post" action="{% url 'poll-delete' poll.pk %}">
+                                {% csrf_token %}
+                                <button class="button-danger" type="submit"
+                                        aria-label="Anketi sil: {{ poll.title }}"
+                                        onclick="return confirm('Bu anketi ve oyları silmek istiyor musunuz?');">
+                                    Sil
+                                </button>
+                            </form>
+                        </header>
+                        <ul class="dashboard-results">
+                            {% for option in poll.options_with_votes %}
+                                <li class="dashboard-result">
+                                    <span>{{ option.text }}</span>
+                                    <span>{{ option.vote_count }} oy</span>
+                                    <span class="result-meter" aria-hidden="true">
+                                        <span style="width: {% if poll.total_votes %}{% widthratio option.vote_count poll.total_votes 100 %}{% else %}0{% endif %}%"></span>
+                                    </span>
+                                </li>
+                            {% empty %}
+                                <li class="poll-meta">Henüz seçenek yok.</li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="muted">Henüz anket oluşturmadınız.</p>
+            <a class="button-link" href="{% url 'poll-create' %}">İlk anketinizi oluşturun</a>
+        {% endif %}
+{% endblock %}

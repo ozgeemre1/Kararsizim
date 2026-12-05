@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ poll.title }}{% endblock %}
+{% block content %}
+        <p><a href="{% url 'home' %}">All polls</a></p>
+        <header class="poll-detail-heading">
+            <p class="eyebrow">Community poll</p>
+            <h1>{{ poll.title }}</h1>
+            <p class="poll-meta">Created by {{ poll.user.username }}</p>
+        </header>
+
+        <p id="vote-status" role="status" aria-live="polite">
+            {% if session_voted %}Bu ankette zaten oy kullandınız.
+            {% elif already_voted %}Bu ankette zaten oy kullandınız.{% endif %}
+        </p>
+
+        <section id="poll-results" class="results-panel" {% if not already_voted %}hidden{% endif %} aria-label="Poll results">
+            <h2>Results</h2>
+            <ul id="results-list" class="results-list">
+                {% for result in results %}
+                    <li class="result-row{% if poll.tiebreak_choice_id == result.id %} result-row-winner{% endif %}"
+                        data-option-id="{{ result.id }}">
+                        <span class="result-text">{{ result.text }}</span>
+                        <span class="result-summary">
+                            %<span class="result-percentage">{{ result.percentage }}</span>
+                            - <span class="result-votes">{{ result.votes }}</span> Oy
+                        </span>
+                        <span class="result-meter" role="progressbar"
+                              aria-label="{{ result.text }}"
+                              aria-valuemin="0" aria-valuemax="100"
+                              aria-valuenow="{{ result.percentage }}">
+                            <span style="width: {{ result.percentage }}%"></span>
+                        </span>
+                    </li>
+                {% endfor %}
+            </ul>
+            <p class="result-total"><span id="total-votes">{{ total_votes }}</span> total votes</p>
+        </section>
+
+        {% if poll.tiebreak_at and poll.tiebreak_choice %}
+            <div class="tiebreak-result {% if tiebreak_animation == 'coin' %}tiebreak-coin{% elif tiebreak_animation == 'card' %}tiebreak-card{% endif %}"
+                 role="status">
+                <span class="tiebreak-icon" aria-hidden="true">🪙</span>
+                <p>Kararı verildi: <strong>{{ poll.tiebreak_choice.text }}</strong></p>
+            </div>
+        {% endif %}
+
+        {% if can_tiebreak %}
+            <form class="tiebreak-panel" method="post"
+                  action="{% url 'cast-tiebreak' poll.pk %}" data-tiebreak-form>
+                {% csrf_token %}
+                <button class="button-primary" type="submit">🪙 Kararsızlığı Bitir</button>
+                <p class="muted">
+                    {% if total_votes %}En yüksek oylar eşit. Berabere kalan seçeneklerden biri seçilecek.
+                    {% else %}Henüz oy yok. Tüm seçenekler arasından rastgele seçim yapılacak.{% endif %}
+                </p>
+            </form>
+        {% endif %}
+
+        {% if not already_voted %}
+            <form id="vote-form" class="vote-panel" method="post" action="{% url 'cast-vote' poll.pk %}" data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}" hidden>
+                {% csrf_token %}
+                <fieldset>
+                    <legend>Choose an option</legend>
+                    {% for option in poll.options.all %}
+                        <label class="vote-choice">
+                            <input type="radio" name="option" value="{{ option.pk }}" required>
+                            {{ option.text }}
+                        </label>
+                    {% endfor %}
+                </fieldset>
+                <button class="button-primary" type="submit">Vote</button>
+            </form>
+        {% endif %}
+        <div class="share-actions">
+            <button type="button" id="copy-poll-link" class="button-secondary">Linki Kopyala</button>
+            <span id="copy-link-status" role="status" aria-live="polite"></span>
+        </div>
+        <noscript><p>Enable JavaScript to vote and see updated results.</p></noscript>
+{% endblock %}
+{% block scripts %}
+    <script src="{% static 'polls/voting.js' %}" defer></script>
+    <script src="{% static 'polls/share.js' %}" defer></script>
+{% endblock %}

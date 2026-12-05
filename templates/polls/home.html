@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Kararsızım | Make a choice together{% endblock %}
+{% block shell_class %}site-shell{% endblock %}
+{% block content %}
+    <section class="page-heading">
+        <p class="eyebrow">Make the choice together</p>
+        <h1>What are you deciding?</h1>
+        <p>Browse community polls and cast your vote.</p>
+    </section>
+    {% if polls %}
+        <ul class="poll-grid">
+            {% for poll in polls %}
+                <li class="poll-card">
+                    <a class="poll-card-link" href="{% url 'poll-detail' poll.id %}">
+                        <div class="poll-card-heading">
+                            <p class="eyebrow">Community poll</p>
+                            <span aria-hidden="true">↗</span>
+                        </div>
+                        <h2>{{ poll.title }}</h2>
+                        <p class="poll-meta">Created by {{ poll.user.username }}</p>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="muted">No polls yet. Create the first one and invite everyone to choose.</p>
+    {% endif %}
+{% endblock %}

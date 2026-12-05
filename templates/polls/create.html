@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Create a poll{% endblock %}
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'polls/poll-creation.css' %}">
+{% endblock %}
+{% block content %}
+        <p class="back-link"><a href="{% url 'home' %}">&larr; All polls</a></p>
+        <header class="page-heading">
+            <p class="eyebrow">Make the choice together</p>
+            <h1>Create a poll</h1>
+            <p>Ask a question and add two to five options.</p>
+        </header>
+        {% if form.non_field_errors %}
+            <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <form method="post" id="poll-create-form" class="poll-form">
+            {% csrf_token %}
+            <div class="form-field">
+                {{ form.title.label_tag }}
+                {{ form.title }}
+                {{ form.title.errors }}
+            </div>
+            <fieldset id="poll-options" class="options-fieldset" data-min-options="2" data-max-options="5">
+                <legend>Options (2–5)</legend>
+                <p id="options-help" class="field-help">Each option can be up to 100 characters.</p>
+                <p id="option-count" class="option-count" role="status" aria-live="polite"></p>
+                <div class="poll-option" data-option-row>
+                    {{ form.option_1.label_tag }}{{ form.option_1 }}{{ form.option_1.errors }}
+                    <button type="button" class="remove-option" data-remove-option aria-label="Remove option 1" hidden>Remove</button>
+                </div>
+                <div class="poll-option" data-option-row>
+                    {{ form.option_2.label_tag }}{{ form.option_2 }}{{ form.option_2.errors }}
+                    <button type="button" class="remove-option" data-remove-option aria-label="Remove option 2" hidden>Remove</button>
+                </div>
+                <div class="poll-option" data-option-row {% if not form.option_3.value %}hidden{% endif %}>
+                    {{ form.option_3.label_tag }}{{ form.option_3 }}{{ form.option_3.errors }}
+                    <button type="button" class="remove-option" data-remove-option aria-label="Remove option 3" hidden>Remove</button>
+                </div>
+                <div class="poll-option" data-option-row {% if not form.option_4.value %}hidden{% endif %}>
+                    {{ form.option_4.label_tag }}{{ form.option_4 }}{{ form.option_4.errors }}
+                    <button type="button" class="remove-option" data-remove-option aria-label="Remove option 4" hidden>Remove</button>
+                </div>
+                <div class="poll-option" data-option-row {% if not form.option_5.value %}hidden{% endif %}>
+                    {{ form.option_5.label_tag }}{{ form.option_5 }}{{ form.option_5.errors }}
+                    <button type="button" class="remove-option" data-remove-option aria-label="Remove option 5" hidden>Remove</button>
+                </div>
+            </fieldset>
+            <div class="form-actions">
+                <button type="button" id="add-option" class="button button-secondary" aria-controls="poll-options">Add option</button>
+                <button type="submit" class="button button-primary">Create poll</button>
+            </div>
+        </form>
+{% endblock %}
+{% block scripts %}
+    <script src="{% static 'polls/poll-creation.js' %}" defer></script>
+{% endblock %}
